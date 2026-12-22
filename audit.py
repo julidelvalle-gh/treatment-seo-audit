@@ -66,6 +66,8 @@ TRUST_TERMS = {
 }
 INSURANCE_TERMS = r"verify (your )?insurance|insurance verification|check (your )?(insurance|coverage)|we accept|in-network|aetna|cigna|blue cross|bcbs|united ?healthcare|humana|tricare"
 REVIEW_TERMS = r"medically reviewed|clinically reviewed|reviewed by|medical reviewer"
+# National helplines that pages quote (not the facility's numbers).
+HELPLINES = {"8006624357", "8002738255", "8009427711"}
 PHONE_RE = re.compile(r"(?:\+?1[\s.-]?)?\(?\b([2-9]\d{2})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})\b")
 
 
@@ -212,7 +214,9 @@ CALL_TRACKERS = {"callrail": "CallRail", "tctm.co": "CallTrackingMetrics", "call
 def analyze_page(url, r, seconds):
     soup = BeautifulSoup(r.text, "html.parser")
     srcs = " ".join((t.get("src") or "") + " " + (t.string or "")[:2000] for t in soup.find_all("script")).lower()
-    trackers = sorted({name for key, name in CALL_TRACKERS.items() if key in srcs})
+    # Search the whole raw HTML: lazy-loading plugins often move script URLs out of src.
+    raw_low = r.text.lower()
+    trackers = sorted({name for key, name in CALL_TRACKERS.items() if key in srcs or key in raw_low})
     schema_tel = sorted({re.sub(r"\D", "", m)[-10:] for m in re.findall(r'"telephone"\s*:\s*"([^"]+)"', r.text)})
     for s in soup(["script", "style", "noscript"]):
         if s.get("type") != "application/ld+json":
@@ -231,7 +235,7 @@ def analyze_page(url, r, seconds):
 
     links = [urljoin(r.url, a["href"]) for a in soup.find_all("a", href=True)]
     tel_links = [l for l in links if l.lower().startswith("tel:")]
-    phones_in_text = {"".join(m) for m in PHONE_RE.findall(text)}
+    phones_in_text = {"".join(m) for m in PHONE_RE.findall(text)} - HELPLINES
     forms = soup.find_all("form")
     imgs = soup.find_all("img")
     imgs_no_alt = [i for i in imgs if not (i.get("alt") or "").strip()]
@@ -267,7 +271,10 @@ def analyze_page(url, r, seconds):
         "tel_targets": sorted({re.sub(r"\D", "", l)[-10:] for l in tel_links}),
         "call_trackers": trackers,
         "schema_address": ld_address,
-        "medically_reviewed": bool(re.search(REVIEW_TERMS, low)),
+        # A reviewer counts only when named; "reviewed by the clinical team" is generic.
+        "medically_reviewed": bool(re.search(REVIEW_TERMS, low)) and not re.search(
+            r"reviewed by (the|our) (clinical |medical )?(team|staff)", low),
+        "review_generic": bool(re.search(r"reviewed by (the|our) (clinical |medical )?(team|staff)", low)),
         "trust_signals": [k for k, p in TRUST_TERMS.items() if re.search(p, low)],
         "services": [k for k, p in SERVICE_TERMS.items() if re.search(p, low)],
         "images": len(imgs),
@@ -484,8 +491,10 @@ def build_findings(pages, site, home):
                 "AI visibility")
     no_review = [p for p in key if not p["medically_reviewed"]]
     if len(no_review) > len(key) * 0.7:
-        add("no_medical_review", "Clinical pages show no medical reviewer or author", 3, len(no_review), len(key),
-            [p["url"] for p in no_review[:8]],
+        generic = [p for p in no_review if p.get("review_generic")]
+        add("no_medical_review", "Clinical pages show no named medical reviewer", 3, len(no_review), len(key),
+            ([f'{len(generic)} of these say "reviewed by the clinical team", with no name or credentials'] if generic else [])
+            + [p["url"] for p in no_review[:8]],
             "Treatment content is YMYL. Google and AI systems favor pages with visible clinical expertise; families trust them more too.",
             "Add 'Medically reviewed by [name, credentials]' with a bio page, and Person schema.",
             "AI visibility")

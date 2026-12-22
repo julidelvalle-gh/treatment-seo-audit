@@ -100,7 +100,7 @@ def slug_places(url, known):
     """City/state names that appear in the URL slug, matched against names found elsewhere."""
     slug = urlparse(url).path.lower().replace("_", "-")
     hits = set()
-    for name in known | set(STATE_NAMES.values()):
+    for name in known:
         token = name.lower().replace(" ", "-")
         if re.search(rf"(^|[-/]){re.escape(token)}($|[-/])", slug):
             hits.add(name)
@@ -142,22 +142,38 @@ def build_profile(pages_raw, user_input, radius_cfg):
 
     loc_cities = {l["city"].lower() for l in locations if l["city"]}
 
-    # Markets: places named in titles/H1s, then confirmed in slugs.
-    title_places = defaultdict(set)
+    # Markets: places named after "in"/"near" in titles/H1s. Regex candidates are
+    # noisy ("in Safe Hands", "Austin Locals Can"), so: trim a candidate to a shorter
+    # candidate it starts with, and keep a city only if 2+ pages name it (states
+    # always count). Then add pages whose URL slug names a kept market.
+    raw_places = defaultdict(set)
     for p in pages_raw:
         for place in places_in(p["title"]) | places_in(p["h1"]):
-            title_places[place].add(p["url"])
-    known = set(title_places)
+            raw_places[place].add(p["url"])
+    def trim(c):
+        words = c.split()
+        for n in range(1, len(words)):
+            if " ".join(words[:n]) in raw_places:
+                return " ".join(words[:n])
+        return c
+    title_places = defaultdict(set)
+    for c, urls in raw_places.items():
+        title_places[trim(c)] |= urls
+    known = {c for c, urls in title_places.items() if len(urls) >= 2 or c in STATE_NAMES.values()}
     market_pages = defaultdict(list)
     for p in pages_raw:
-        places = places_in(p["title"]) | places_in(p["h1"]) | slug_places(p["url"], known)
-        for place in places:
+        named = {trim(c) for c in places_in(p["title"]) | places_in(p["h1"])} & known
+        for place in named | slug_places(p["url"], known):
             market_pages[place].append(p)
 
     markets = []
     for place, plist in sorted(market_pages.items(), key=lambda kv: -len(kv[1])):
         is_state = place in STATE_NAMES.values()
-        has_location = place.lower() in loc_cities
+        if is_state:
+            ab = [k for k, v in US_STATES.items() if v == place]
+            has_location = any(l["state"] in (place, *ab) for l in locations)
+        else:
+            has_location = place.lower() in loc_cities
         levels = sorted({s for p in plist for s in p["services"]})
         markets.append({
             "market": place,

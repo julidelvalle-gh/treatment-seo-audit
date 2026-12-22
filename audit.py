@@ -9,22 +9,13 @@ how much they likely cost the facility in calls and admissions, not just
 traffic.
 
 Usage:
-    python audit.py https://www.example-recovery.com --max-pages 40
+    python audit.py https://www.example-recovery.com --name "Example Recovery" --profile-only
+    python audit.py https://www.example-recovery.com --name "Example Recovery" --psi --render --ai --gbp
 
-Outputs (in ./output/<domain>/):
-    report.md      ranked findings with evidence (what you read first)
-    findings.json  the same findings, machine-readable
-    pages.csv      one row per crawled page with the raw signals
-    ai_prompts.md  prompts to test the site's visibility in ChatGPT,
-                   Perplexity and Google AI Overviews by hand
-
-Optional:
-    --summary      ask Claude to write a short executive summary of the
-                   findings (needs ANTHROPIC_API_KEY). The script then
-                   checks every URL and number in that summary against the
-                   real findings and flags anything it cannot verify.
-    --psi          add Google PageSpeed Insights (mobile) for the homepage
-                   (free API, no key needed for light use).
+Step 0 (profile_step.py) separates physical locations from targeted markets and
+asks before auditing when the site doesn't match the input. Optional checks:
+rendered phone numbers (render_check.py), AI visibility (ai_check.py), Google
+Business Profile (gbp_check.py), PageSpeed with real-user data. See README.md.
 """
 
 import argparse
@@ -39,6 +30,11 @@ from urllib.parse import urljoin, urlparse, urldefrag
 
 import requests
 from bs4 import BeautifulSoup
+
+import ai_check
+import gbp_check
+import render_check
+from profile_step import build_profile, profile_markdown
 
 UA = ("Mozilla/5.0 (compatible; treatment-seo-audit/1.0; "
       "+https://github.com/; public SEO review)")
@@ -97,13 +93,13 @@ def cache_path(url):
     return os.path.join(CACHE_DIR, hashlib.sha1(norm(url).encode()).hexdigest() + ".json")
 
 
-def fetch(url):
+def fetch(url, retry=False):
     """GET a URL. Returns (response or None, seconds, error).
 
     With --cache, pages are saved after the first fetch and reused on the next
     run, so you can re-run the analysis without hitting the site again.
     """
-    if CACHE_DIR and os.path.exists(cache_path(url)):
+    if CACHE_DIR and not retry and os.path.exists(cache_path(url)):
         with open(cache_path(url)) as f:
             d = json.load(f)
         return CachedResponse(d), d.get("seconds", 0), None
@@ -278,6 +274,8 @@ def analyze_page(url, r, seconds):
         "images_no_alt": len(imgs_no_alt),
         "viewport": viewport,
         "internal_links": [l for l in links if l.startswith("http")],
+        "_html": r.text,
+        "_text": text,
     }
 
 
@@ -320,21 +318,40 @@ def robots_ai_rules(base):
 
 
 def pagespeed(url):
+    """PageSpeed Insights, mobile. Lab data (Lighthouse, from Google's servers, so it
+    doesn't depend on where the audit runs) plus field data from real Chrome users
+    (CrUX), when Google has enough traffic for that page or for the whole site.
+    Set PAGESPEED_API_KEY to avoid the shared free quota."""
     api = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed"
+    params = {"url": url, "strategy": "mobile", "category": "performance"}
+    if os.environ.get("PAGESPEED_API_KEY"):
+        params["key"] = os.environ["PAGESPEED_API_KEY"]
     try:
-        r = session.get(api, params={"url": url, "strategy": "mobile",
-                                     "category": "performance"}, timeout=90)
+        r = session.get(api, params=params, timeout=120)
         d = r.json()
+        if "error" in d:
+            return {"url": url, "error": d["error"].get("message", "")[:200]}
         lh = d["lighthouseResult"]
         audits = lh["audits"]
-        return {
+        out = {
+            "url": url,
             "score": round(lh["categories"]["performance"]["score"] * 100),
             "lcp": audits["largest-contentful-paint"]["displayValue"],
             "cls": audits["cumulative-layout-shift"]["displayValue"],
             "tbt": audits["total-blocking-time"]["displayValue"],
         }
+        for key, label in (("loadingExperience", "field_page"), ("originLoadingExperience", "field_origin")):
+            le = d.get(key) or {}
+            m = le.get("metrics") or {}
+            if m:
+                lcp = m.get("LARGEST_CONTENTFUL_PAINT_MS", {})
+                inp = m.get("INTERACTION_TO_NEXT_PAINT", {})
+                out[label] = {"overall": le.get("overall_category"),
+                              "lcp_p75_s": round(lcp["percentile"] / 1000, 1) if "percentile" in lcp else None,
+                              "lcp": lcp.get("category"), "inp": inp.get("category")}
+        return out
     except Exception as e:  # free API can rate-limit; never fail the audit
-        return {"error": str(e)[:200]}
+        return {"url": url, "error": str(e)[:200]}
 
 
 # --------------------------------------------------------------------------
@@ -351,6 +368,14 @@ def is_key_page(p):
                                 "program", "insurance", "admission", "contact", "location",
                                 "outpatient", "iop", "php", "mental-health"]) or \
         urlparse(p["url"]).path in ("", "/")
+
+
+def score_extra(f):
+    """Same ranking formula as build_findings, for findings from the extra modules."""
+    cov = f["affected"] / f["of"] if f["of"] else 0
+    weight = max(0.9, cov) if f.get("blocker") else 0.4 + 0.6 * cov
+    f["score"] = round(f["impact"] * weight, 2)
+    return f
 
 
 def build_findings(pages, site, home):
@@ -529,19 +554,28 @@ def build_findings(pages, site, home):
             "Content")
 
     # 5. Speed
-    psi = site.get("psi") or {}
-    if psi.get("score") is not None and psi["score"] < 50:
-        add("mobile_speed", f'Slow mobile homepage (PageSpeed {psi["score"]}/100)', 3, 1, 1,
-            [f'LCP {psi["lcp"]}, CLS {psi["cls"]}, TBT {psi["tbt"]}'],
+    psi_runs = [x for x in (site.get("psi") or []) if x.get("score") is not None]
+    def field_bad(x):
+        f = x.get("field_page") or x.get("field_origin") or {}
+        return f.get("lcp") == "SLOW" or f.get("overall") == "SLOW"
+    slow_psi = [x for x in psi_runs if x["score"] < 50 or field_bad(x)]
+    if slow_psi:
+        ev = []
+        for x in slow_psi[:6]:
+            f = x.get("field_page") or x.get("field_origin")
+            src = "page" if x.get("field_page") else "whole site"
+            field = (f"; real users ({src}): LCP p75 {f['lcp_p75_s']}s, {f['lcp']}" if f else "; no real-user data")
+            ev.append(f'{x["url"]}: lab score {x["score"]}/100, LCP {x["lcp"]}{field}')
+        add("mobile_speed", "Slow on mobile (PageSpeed, key pages)", 3, len(slow_psi), len(psi_runs), ev,
             "People searching in crisis are on phones; slow pages lose calls before the number even loads.",
             "Compress hero images/video, defer chat widgets and third-party scripts, and keep the phone number in the first view.",
             "Speed")
     slow = [p for p in key if p["seconds"] > 3]
-    if slow and not psi.get("score"):
+    if slow and not psi_runs:
         add("slow_server", "Slow server responses on key pages (>3s)", 2, len(slow), len(key),
             [f'{p["seconds"]}s {p["url"]}' for p in slow[:8]],
             "Slow first byte delays everything else on mobile.",
-            "Check hosting/caching; run PageSpeed Insights to confirm.", "Speed")
+            "Check hosting/caching; run PageSpeed Insights to confirm (times measured from where the audit ran).", "Speed")
 
     return sorted(F, key=lambda f: -f["score"])
 
@@ -619,54 +653,110 @@ def write_outputs(outdir, domain, pages, findings, site, summary, summary_issues
           f"- Sitemaps read: {len(site.get('sitemaps', []))}; URLs in sitemaps: {site.get('sitemap_count', 0)}",
           f"- llms.txt present: {site.get('llms_txt')}",
           f"- HTTPS redirect from http://: {site.get('https_redirect')}"]
-    if site.get("psi"):
-        L.append(f"- PageSpeed (mobile, homepage): {site['psi']}")
+    for x in site.get("psi") or []:
+        L.append(f"- PageSpeed (mobile) {x.get('url')}: " + (x.get("error") or
+                 f"lab {x['score']}/100, LCP {x['lcp']}; field: {x.get('field_page') or x.get('field_origin') or 'no real-user data'}"))
+    for note in site.get("notes", []):
+        L.append(f"- {note}")
     L += ["", "## Findings, ranked", ""]
     for i, f in enumerate(findings, 1):
         L += [f"### {i}. {f['title']}  (score {f['score']}, impact {f['impact']}/5, {f['affected']}/{f['of']} affected, {f['category']})",
               "", f"**Why it costs admissions:** {f['why_it_costs_admissions']}", "",
               f"**Fix:** {f['fix']}", "", "**Evidence:**", ""] + [f"- {e}" for e in f["evidence"]] + [""]
-    L += ["## Not checked by this script (needs manual review or private data)", "",
-          "- Google Business Profile: categories, reviews, NAP match with the site",
-          "- Real rankings and AI citations (use ai_prompts.md)",
-          "- Search Console coverage, queries and CTR; call tracking by landing page",
-          "- JavaScript-rendered content (the crawler reads raw HTML only)"]
+    L += ["## Not checked by this script (needs private data)", "",
+          "- Search Console coverage, queries and CTR; real rankings",
+          "- Calls and admissions by landing page (call tracking, CRM)",
+          "- Google Business Profile insights (calls, direction requests): owner access only",
+          "- Where patients actually come from (aggregated GA4 geography, caller regions, admissions team)"]
     with open(os.path.join(outdir, "report.md"), "w") as f:
         f.write("\n".join(L))
 
 
-def write_ai_prompts(outdir, domain, home):
-    brand = "[FACILITY NAME]"  # fill in by hand: titles are too inconsistent to parse reliably
-    P = [f"# Manual AI-visibility check for {domain}", "",
-         "Run each prompt in ChatGPT (search on), Perplexity and Google (look for an AI Overview). "
-         "Note: is the facility mentioned? Is it cited/linked? Which sites are cited instead?", "",
-         "| Prompt | ChatGPT | Perplexity | Google AI Overview |", "|---|---|---|---|"]
-    for q in ["best drug rehab in [CITY, STATE]", "alcohol detox near [CITY] that takes [INSURANCE]",
-              "inpatient mental health treatment in [STATE]", f"is {brand} a good rehab?",
-              f"does {brand} accept insurance?", f"{brand} reviews and cost"]:
-        P.append(f"| {q} |  |  |  |")
-    with open(os.path.join(outdir, "ai_prompts.md"), "w") as f:
-        f.write("\n".join(P) + "\n")
+def ask_user(questions, assume_yes):
+    """Step 0 questions. In a terminal, ask; otherwise (or with --yes) note them and go on."""
+    if not questions:
+        return True
+    print("\nStep 0 found things to confirm before the full audit:")
+    for q in questions:
+        print(f"  - {q}")
+    if assume_yes or not sys.stdin.isatty():
+        print("  (continuing: --yes was given or there is no terminal; answers are noted in profile.md)")
+        return True
+    ans = input("Continue auditing with all locations and markets as listed? [Y/n] ").strip().lower()
+    return ans in ("", "y", "yes", "s", "si", "sí")
 
 
-# --------------------------------------------------------------------------
+def market_findings(profile, pages_by_url, old_names):
+    """Findings that come from Step 0: near-duplicate market pages, old names on the site."""
+    F = []
+    dups = profile.get("near_duplicate_pages", [])
+    if dups:
+        F.append(dict(
+            id="market_page_duplication", title="City/market pages share most of their text (doorway-page risk)",
+            category="Local", impact=3, affected=len({d["a"] for d in dups} | {d["b"] for d in dups}),
+            of=sum(m["page_count"] for m in profile["markets"]) or 1, blocker=False,
+            evidence=[f'{d["market"]}: {d["a"]} and {d["b"]} share {int(d["shared_5word_phrases"]*100)}% of 5-word phrases'
+                      for d in dups[:6]],
+            why_it_costs_admissions="Near-copies compete with each other for the same searches and can be treated as doorway pages, so none of them ranks well in the markets the facility wants.",
+            fix="One page per market with content unique to it (drive time, how families get there, why travel for this level of care); consolidate the rest with redirects or canonicals.",
+        ))
+    if old_names:
+        hits = [(u, n) for u, p in pages_by_url.items() for n in old_names
+                if n and (n.lower() in (p.get("_text") or "").lower() or n.lower() in (p.get("title") or "").lower())]
+        if hits:
+            F.append(dict(
+                id="old_name_on_site", title="An old facility name still appears on the site",
+                category="AI visibility", impact=3, affected=len({u for u, _ in hits}), of=len(pages_by_url) or 1,
+                blocker=False, evidence=[f'"{n}" on {u}' for u, n in hits[:6]],
+                why_it_costs_admissions="Two names for one facility split its identity for search engines and AI answers.",
+                fix="Replace the old name in copy and titles; keep it only as alternateName in schema.",
+            ))
+    no_loc = [m for m in profile.get("markets", []) if m["type"] == "city" and not m["has_physical_location"]
+              and m["daily_levels_promoted"]]
+    if no_loc:
+        F.append(dict(
+            id="daily_care_far_markets", title="Daily-attendance programs promoted in cities without a location (check reach)",
+            category="Local", impact=2, affected=len(no_loc), of=len([m for m in profile["markets"] if m["type"] == "city"]) or 1,
+            blocker=False,
+            evidence=[f'{m["market"]}: pages mention {", ".join(m["daily_levels_promoted"])} ({m["page_count"]} pages)' for m in no_loc[:6]],
+            why_it_costs_admissions="Assumption (editable in market_radius.json): PHP, IOP and outpatient need a daily commute, so they convert locally. Residential and detox can draw from farther away.",
+            fix="Lead market pages for distant cities with the levels of care people travel for; confirm with where admitted patients actually come from (aggregated data).",
+        ))
+    return F
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("url")
+    ap.add_argument("--name", default="", help="facility name as the client uses it today")
+    ap.add_argument("--city", default="", help="city the user believes the facility is in (checked in Step 0)")
+    ap.add_argument("--old-names", default="", help="comma-separated former names to look for")
+    ap.add_argument("--radius", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "market_radius.json"),
+                    help="editable market-reach assumptions per level of care")
+    ap.add_argument("--profile-only", action="store_true", help="run Step 0 only and stop (the skill does this first)")
+    ap.add_argument("--yes", action="store_true", help="don't stop for Step 0 questions")
     ap.add_argument("--max-pages", type=int, default=40)
     ap.add_argument("--delay", type=float, default=0.5, help="seconds between requests (be polite)")
-    ap.add_argument("--psi", action="store_true", help="run PageSpeed Insights on the homepage")
+    ap.add_argument("--psi", action="store_true", help="PageSpeed Insights (mobile, lab + real-user data) on key pages")
+    ap.add_argument("--psi-pages", type=int, default=6)
+    ap.add_argument("--render", action="store_true", help="headless-browser check of phone numbers after scripts run")
+    ap.add_argument("--render-pages", type=int, default=12)
+    ap.add_argument("--ai", action="store_true", help="AI-visibility check by API (OPENAI_API_KEY / PERPLEXITY_API_KEY)")
+    ap.add_argument("--ai-answers", help="JSON file of AI answers collected by hand (same analysis)")
+    ap.add_argument("--gbp", action="store_true", help="Google Business Profile check (GOOGLE_PLACES_API_KEY)")
     ap.add_argument("--summary", action="store_true", help="AI summary via Claude API (verified)")
     ap.add_argument("--out", default="output")
     ap.add_argument("--cache", help="folder to save fetched pages and reuse them on re-runs")
     a = ap.parse_args()
     global CACHE_DIR
     CACHE_DIR = a.cache
+    old_names = [x.strip() for x in a.old_names.split(",") if x.strip()]
 
     start = a.url if a.url.startswith("http") else "https://" + a.url
     root_host = urlparse(start).netloc.lower().removeprefix("www.")
     domain = root_host
+    outdir = os.path.join(a.out, domain)
+    os.makedirs(outdir, exist_ok=True)
     print(f"Auditing {start}")
 
     home_r, sec, err = fetch(start)
@@ -674,7 +764,7 @@ def main():
         sys.exit(f"Could not reach {start}: {err}")
     base = home_r.url
 
-    site = {}
+    site = {"notes": []}
     sm_urls, sms = sitemap_urls(base)
     site["sitemaps"], site["sitemap_count"] = sms, len(sm_urls)
     site["robots"] = robots_ai_rules(base)
@@ -700,6 +790,12 @@ def main():
             continue
         if "html" not in r.headers.get("content-type", ""):
             continue
+        if r.status_code >= 500:  # transient server errors: retry once before reporting
+            time.sleep(2)
+            r2, sec2, _ = fetch(u, retry=True)
+            if r2 is not None and r2.status_code == 200:
+                site["notes"].append(f"{u} returned {r.status_code} once and loaded on retry")
+                r, sec = r2, sec2
         if r.status_code != 200:
             pages.append({"url": u, "status": r.status_code, "seconds": sec})
             continue
@@ -715,14 +811,102 @@ def main():
     for p in pages:  # fill defaults so every row has every key
         for k, v in {"title": "", "title_len": 0, "noindex": False, "canonical_other": False,
                      "word_count": 0, "tel_links": 0, "phone_numbers": [], "schema_types": [],
-                     "trust_signals": [], "services": [], "internal_links": []}.items():
+                     "trust_signals": [], "services": [], "internal_links": [], "h1": ""}.items():
             p.setdefault(k, v)
     home = full[0] if full else None
+
+    # ---- Step 0: who is this facility, where is it, which markets does it target?
+    with open(a.radius) as f:
+        radius_cfg = json.load(f)
+    raw = [{"url": p["url"], "html": p.get("_html", ""), "text": p.get("_text", ""), "title": p["title"],
+            "h1": p["h1"], "services": p["services"]} for p in full]
+    profile = build_profile(raw, {"name": a.name, "city": a.city, "old_names": old_names}, radius_cfg)
+    with open(os.path.join(outdir, "profile.json"), "w") as f:
+        json.dump(profile, f, indent=2)
+    with open(os.path.join(outdir, "profile.md"), "w") as f:
+        f.write(profile_markdown(profile))
+    print(f"  Step 0: {len(profile['locations'])} location(s), {len(profile['markets'])} market(s) targeted. "
+          f"See {outdir}/profile.md")
+    if a.profile_only:
+        for q in profile["questions"]:
+            print(f"  ? {q}")
+        return
+    if not ask_user(profile["questions"], a.yes):
+        sys.exit("Stopped after Step 0. Adjust --city / --name / market_radius.json and re-run.")
+
+    key_pages = [p for p in full if is_key_page(p)]
+
     if a.psi:
-        print("  running PageSpeed Insights (mobile)...")
-        site["psi"] = pagespeed(base)
+        targets = [base] + [p["url"] for p in sorted(key_pages, key=lambda p: priority(p["url"]))
+                            if norm(p["url"]) != norm(base)][: a.psi_pages - 1]
+        print(f"  PageSpeed Insights (mobile) on {len(targets)} pages...")
+        site["psi"] = [pagespeed(u) for u in targets]
+
+    extra = market_findings(profile, {p["url"]: p for p in full}, old_names)
+
+    # site-wide phone inventory, used by the rendered, AI and GBP checks
+    site_numbers = {"schema": sorted({t for p in full for t in p.get("schema_tel", [])}),
+                    "tel_raw": sorted({t for p in full for t in p.get("tel_targets", [])}),
+                    "text": sorted({t for p in full for t in p.get("phone_numbers", [])})}
+
+    if a.render:
+        if render_check.available():
+            urls = [p["url"] for p in sorted(key_pages, key=lambda p: priority(p["url"]))][: a.render_pages]
+            print(f"  rendering {len(urls)} pages in a headless browser...")
+            rendered = render_check.render_pages(urls)
+            site["rendered"] = rendered
+            site_numbers["tel_rendered"] = sorted({t for r in rendered.values() for t in r.get("tel_rendered", [])})
+            f = render_check.finding(full, rendered)
+            if f:
+                extra.append(f)
+        else:
+            site["notes"].append("Rendered check skipped: install playwright (pip install playwright && playwright install chromium)")
+
+    name = a.name or (home["title"].split("|")[-1].split(" - ")[-1].strip() if home else domain)
+    prompts = ai_check.build_prompts(profile, name)
+    with open(os.path.join(outdir, "ai_prompts.md"), "w") as f:
+        f.write(ai_check.prompts_markdown(prompts, domain))
+    answers, ai_errors = [], []
+    if a.ai:
+        if ai_check.engines_available():
+            print(f"  AI-visibility check: {len(prompts)} prompts x {', '.join(ai_check.engines_available())}...")
+            answers, ai_errors = ai_check.collect(prompts)
+        else:
+            site["notes"].append("AI check: no OPENAI_API_KEY / PERPLEXITY_API_KEY; prompts written to ai_prompts.md for manual runs")
+    if a.ai_answers:
+        with open(a.ai_answers) as f:
+            answers += json.load(f)
+    if answers:
+        rows, summ = ai_check.analyze(answers, name, old_names, domain, site_numbers)
+        with open(os.path.join(outdir, "ai_answers.json"), "w") as f:
+            json.dump({"answers": answers, "analysis": rows, "summary": summ, "errors": ai_errors}, f, indent=2)
+        with open(os.path.join(outdir, "ai_visibility.md"), "w") as f:
+            f.write(ai_check.results_markdown(rows, summ))
+        extra += ai_check.findings_from(rows, summ, domain)
+    site["notes"] += ai_errors[:5]
+
+    if a.gbp:
+        city = next((l["city"] for l in profile["locations"] if l.get("city")), a.city)
+        try:
+            places = gbp_check.lookup(f"{name} {city}".strip())
+        except Exception as e:
+            places = None
+            site["notes"].append(f"GBP lookup failed: {str(e)[:120]}")
+        if places is None:
+            with open(os.path.join(outdir, "gbp_checklist.md"), "w") as f:
+                f.write(gbp_check.CHECKLIST)
+            site["notes"].append("GBP: no GOOGLE_PLACES_API_KEY; manual checklist written to gbp_checklist.md")
+        elif not places:
+            site["notes"].append(f"GBP: no listing found for '{name} {city}'")
+        else:
+            issues = gbp_check.compare(places[0], name, domain, site_numbers, profile["locations"])
+            site["gbp"] = {"listing": places[0], "issues": issues}
+            f = gbp_check.finding(places[0], issues)
+            if f:
+                extra.append(f)
 
     findings = build_findings(full + [p for p in pages if p["status"] != 200], site, home)
+    findings = sorted(findings + [score_extra(f) for f in extra], key=lambda f: -f["score"])
     summary, issues = (None, [])
     if a.summary:
         try:
@@ -730,10 +914,9 @@ def main():
         except Exception as e:
             issues = [f"AI summary failed: {e}"]
     for p in pages:
-        p.pop("internal_links", None)
-    outdir = os.path.join(a.out, domain)
+        for k in ("internal_links", "_html", "_text"):
+            p.pop(k, None)
     write_outputs(outdir, domain, pages, findings, site, summary, issues)
-    write_ai_prompts(outdir, domain, home)
     print(f"\nDone. {len(findings)} findings. Open {outdir}/report.md")
     for i, f in enumerate(findings[:5], 1):
         print(f"  {i}. [{f['score']}] {f['title']}")

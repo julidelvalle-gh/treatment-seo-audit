@@ -1,0 +1,25 @@
+{
+  "note": "Editable assumptions. Replace them with the facility's own aggregated data (GA4 geography of converting visits, call-tracking caller regions, admissions team input). Never patient records.",
+  "levels": {
+    "detox": {
+      "reach": "regional or statewide",
+      "basis": "Assumption: one admission, often followed by residential care. No published benchmark found for travel to private detox."
+    },
+    "residential / inpatient": {
+      "reach": "regional or statewide",
+      "basis": "Assumption: patients stay for weeks and some travel on purpose to leave their environment. No published benchmark found."
+    },
+    "PHP": {
+      "reach": "local (daily commute)",
+      "basis": "Daily attendance. Studies of daily-attendance programs (opioid treatment programs) found a median trip of about 7 miles and 94% of patients under 50 miles."
+    },
+    "IOP": {
+      "reach": "local (daily commute)",
+      "basis": "Several visits a week; same basis as PHP."
+    },
+    "outpatient": {
+      "reach": "local (daily commute)",
+      "basis": "Same basis as PHP. In an urban outpatient study, clients who traveled under 1 mile were 50% more likely to complete treatment (Beardsley et al., 2003)."
+    }
+  }
+}

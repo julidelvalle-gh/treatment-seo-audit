@@ -35,23 +35,9 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - chatgpt (logged out, run from Buenos Aires, Dec 22 2026): "What are the best medical detox options near San Antonio, TX that take insurance?"
 - chatgpt (logged out, run from Buenos Aires, Dec 22 2026): "What are the best residential drug and alcohol rehab options near Austin, TX that take insurance?"
 - chatgpt (logged out, run from Buenos Aires, Dec 22 2026): "What are the best medical detox options near Austin, TX that take insurance?"
-- Most cited sources instead: rippleranch.com, alamobh.com, cenikor.org, lifetimerecoverytx.org, newchoicestc.com, sanantoniorecoverycenter.com
+- Most cited sources instead: cenikor.org, alamobh.com, newchoicestc.com, sanantoniorecoverycenter.com, betteraddictioncare.com, cbsnews.com
 
-### 3. AI answers give a phone number that isn't the tracked one  (score 4.0, impact 4/5, 2/2 affected, AI visibility)
-
-**Why it costs admissions:** Calls from AI answers reach a number that is not attributed to any channel, or to an outdated line, so AI-driven admissions are invisible or lost.
-
-**Fix:** Use one main number in schema and directories; give AI-referred visitors their own tracking number to measure those calls.
-
-**Evidence:**
-
-- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
-- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
-- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
-- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8304944717 (on the site as: schema, tel_raw, text)
-- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8304944717 (on the site as: schema, tel_raw, text)
-
-### 4. Many different phone numbers across the site  (score 3.0, impact 3/5, 3/3 affected, Conversion)
+### 3. Many different phone numbers across the site  (score 3.0, impact 3/5, 3/3 affected, Conversion)
 
 **Why it costs admissions:** Several numbers can be fine with call tracking, but they hurt NAP consistency for local rankings if the main number on the site and on Google Business Profile don't match.
 
@@ -63,7 +49,7 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - 8303023490 (on 1 pages)
 - 8303023591 (on 1 pages)
 
-### 5. Clinical pages show no named medical reviewer  (score 2.91, impact 3/5, 57/60 affected, AI visibility)
+### 4. Clinical pages show no named medical reviewer  (score 2.91, impact 3/5, 57/60 affected, AI visibility)
 
 **Why it costs admissions:** Treatment content is YMYL. Google and AI systems favor pages with visible clinical expertise; families trust them more too.
 
@@ -78,8 +64,20 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - https://rippleranch.com/mental-health-inpatient-treatment
 - https://rippleranch.com/inpatient-drug-rehab-texas
 - https://rippleranch.com/inpatient-alcohol-rehab-near-me
-- https://rippleranch.com/types-of-residential-treatment-programs
 - https://rippleranch.com/inpatient-drug-rehab-texas-hill-country
+- https://rippleranch.com/types-of-residential-treatment-programs
+
+### 5. AI answers give a phone number that isn't the tracked one  (score 2.8, impact 4/5, 1/2 affected, AI visibility)
+
+**Why it costs admissions:** Calls from AI answers reach a number that is not attributed to any channel, or to an outdated line, so AI-driven admissions are invisible or lost.
+
+**Fix:** Use one main number in schema and directories; give AI-referred visitors their own tracking number to measure those calls.
+
+**Evidence:**
+
+- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
+- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
+- chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)
 
 ### 6. Accreditation shown on very few key pages  (score 2.7, impact 3/5, 50/60 affected, Trust)
 
@@ -91,32 +89,7 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 
 - Shown on: https://rippleranch.com, https://rippleranch.com/inpatient-drug-rehab-texas-hill-country, https://rippleranch.com/women-s-inpatient-rehab, https://rippleranch.com/holistic-alcohol-detox
 
-### 7. Visitors get more than one number to call on the same page (rendered check)  (score 2.6, impact 5/5, 4/20 affected, Conversion)
-
-**Why it costs admissions:** Two numbers on one page usually means two tracking setups competing, so calls are credited to the wrong source or not at all, and you can't tell which pages bring admissions.
-
-**Fix:** Keep one call-tracking tool; make every phone element swappable by it; keep one main number in schema and directories. Then test on mobile.
-
-**Evidence:**
-
-- https://rippleranch.com/residential-treatment-vs-inpatient: tap-to-call numbers after scripts run: 8302560732, 8303023490
-- https://rippleranch.com/types-of-residential-treatment-programs: tap-to-call numbers after scripts run: 8302560732, 8303023490
-- https://rippleranch.com/medical-detox-vs-rehab: tap-to-call numbers after scripts run: 8302560732, 8303023490
-- https://rippleranch.com/acute-residential-treatment: tap-to-call numbers after scripts run: 8302560732, 8303023490
-- Context (expected with call tracking): swaps seen 8303023490 -> 8302560732, 8304944717 -> 8302560732
-
-### 8. Google Business Profile doesn't match the site  (score 2.08, impact 4/5, 1/5 affected, Local)
-
-**Why it costs admissions:** The listing drives local-pack calls and is a source AI answers read. Mismatched name, phone or address splits the facility's identity.
-
-**Fix:** Align the listing's name, phone, address and website with the site; use the main number on the listing and track calls with a UTM on the website link.
-
-**Evidence:**
-
-- Listing phone 8303338130 does not appear anywhere on the site
-- Rating 4.5 from 189 reviews
-
-### 9. Daily-attendance programs promoted in cities without a location (check reach)  (score 2.0, impact 2/5, 2/2 affected, Local)
+### 7. Daily-attendance programs promoted in cities without a location (check reach)  (score 2.0, impact 2/5, 2/2 affected, Local)
 
 **Why it costs admissions:** Assumption (editable in market_radius.json): PHP, IOP and outpatient need a daily commute, so they convert locally. Residential and detox can draw from farther away.
 
@@ -127,7 +100,7 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - Austin: pages mention IOP, PHP, outpatient (9 pages)
 - San Antonio: pages mention IOP, PHP, outpatient (6 pages)
 
-### 10. Medical/facility schema only on the homepage  (score 1.98, impact 2/5, 59/60 affected, AI visibility)
+### 8. Medical/facility schema only on the homepage  (score 1.98, impact 2/5, 59/60 affected, AI visibility)
 
 **Why it costs admissions:** Program pages are the ones that rank for 'detox Texas' or 'PTSD treatment San Antonio'. Without medical schema they read as generic articles to search engines and AI.
 
@@ -140,9 +113,9 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - https://rippleranch.com/mental-health-inpatient-treatment
 - https://rippleranch.com/inpatient-drug-rehab-texas
 - https://rippleranch.com/inpatient-alcohol-rehab-near-me
-- https://rippleranch.com/types-of-residential-treatment-programs
+- https://rippleranch.com/inpatient-drug-rehab-texas-hill-country
 
-### 11. Slow server responses on key pages (>3s)  (score 0.92, impact 2/5, 6/60 affected, Speed)
+### 9. Slow server responses on key pages (>3s)  (score 0.92, impact 2/5, 6/60 affected, Speed)
 
 **Why it costs admissions:** Slow first byte delays everything else on mobile.
 
@@ -157,7 +130,7 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 - 3.28s https://rippleranch.com/drug-rehab-centers-in-san-antonio
 - 3.22s https://rippleranch.com/addiction-treatment-programs-near-me
 
-### 12. Missing, too long or too short titles on key pages  (score 0.88, impact 2/5, 4/60 affected, On-page)
+### 10. Missing, too long or too short titles on key pages  (score 0.88, impact 2/5, 4/60 affected, On-page)
 
 **Why it costs admissions:** Titles are the ad copy in search results; weak ones lower click-through on high-intent searches.
 
@@ -167,8 +140,8 @@ Ranking = impact on calls/admissions (1-5) x share of key pages affected. Checks
 
 - 75 chars: Residential Treatment Spring Branch TX Guide for Effective Recovery Op (https://rippleranch.com/residential-treatment-spring-branch-tx)
 - 66 chars: Intensive Outpatient Program Austin - Ripple Ranch Recovery Center (https://rippleranch.com/intensive-outpatient-program-austin)
-- 68 chars: Do I Need Rehab for Alcohol Addiction | Ripple Ranch Recovery Center (https://rippleranch.com/do-i-need-rehab-for-alcohol-addiction)
 - 72 chars: Drug Treatment Centers Austin Texas Guide for Effective Recovery Optio (https://rippleranch.com/drug-treatment-centers-austin-texas-2)
+- 68 chars: Do I Need Rehab for Alcohol Addiction | Ripple Ranch Recovery Center (https://rippleranch.com/do-i-need-rehab-for-alcohol-addiction)
 
 ## Not checked by this script (needs private data)
 

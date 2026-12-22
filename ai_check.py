@@ -163,9 +163,15 @@ def analyze(answers, name, old_names, domain, site_numbers):
                      "phones": phone_match, "old_names_used": olds, "cited_domains": src_domains,
                      "_tracked": list(site_numbers.get("tel_rendered", []))})
     nb = [r for r in rows if r["type"] == "non-branded"]
+    # "Cited instead" = sources in non-branded answers that left the facility out,
+    # minus the facility's own site.
     cited = {}
     for r in rows:
+        if r["type"] != "non-branded" or r["mentioned"]:
+            continue
         for d in r["cited_domains"]:
+            if domain and domain in d:
+                continue
             cited[d] = cited.get(d, 0) + 1
     summary = {
         "answers": len(rows),

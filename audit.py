@@ -753,6 +753,7 @@ def main():
     ap.add_argument("--ai", action="store_true", help="AI-visibility check by API (OPENAI_API_KEY / PERPLEXITY_API_KEY)")
     ap.add_argument("--ai-answers", help="JSON file of AI answers collected by hand (same analysis)")
     ap.add_argument("--gbp", action="store_true", help="Google Business Profile check (GOOGLE_PLACES_API_KEY)")
+    ap.add_argument("--gbp-listing", help="JSON of the public listing copied by hand (same fields as the Places API)")
     ap.add_argument("--summary", action="store_true", help="AI summary via Claude API (verified)")
     ap.add_argument("--out", default="output")
     ap.add_argument("--cache", help="folder to save fetched pages and reuse them on re-runs")
@@ -901,6 +902,9 @@ def main():
         except Exception as e:
             places = None
             site["notes"].append(f"GBP lookup failed: {str(e)[:120]}")
+        if places is None and a.gbp_listing:
+            with open(a.gbp_listing) as f:
+                places = [json.load(f)]
         if places is None:
             with open(os.path.join(outdir, "gbp_checklist.md"), "w") as f:
                 f.write(gbp_check.CHECKLIST)

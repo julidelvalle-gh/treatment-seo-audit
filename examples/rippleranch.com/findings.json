@@ -1,0 +1,427 @@
+{
+  "domain": "rippleranch.com",
+  "site": {
+    "notes": [],
+    "sitemaps": [
+      "https://rippleranch.com/local-sitemap.xml",
+      "https://rippleranch.com/page-sitemap.xml",
+      "https://rippleranch.com/post-sitemap1.xml",
+      "https://rippleranch.com/post-sitemap2.xml",
+      "https://rippleranch.com/sitemap_index.xml"
+    ],
+    "sitemap_count": 425,
+    "robots": {
+      "robots_found": true,
+      "blocked": [],
+      "all_blocked": false,
+      "raw": "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nCrawl-delay: 10\n\nSitemap: https://rippleranch.com/sitemap_index.xml"
+    },
+    "llms_txt": false,
+    "https_redirect": true,
+    "rendered": {
+      "https://rippleranch.com/residential-treatment-vs-inpatient": {
+        "tel_rendered": [
+          "8302560732",
+          "8303023490"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/outpatient-vs-inpatient-rehab": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/mental-health-inpatient-treatment": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/inpatient-drug-rehab-texas": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/inpatient-alcohol-rehab-near-me": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/types-of-residential-treatment-programs": {
+        "tel_rendered": [
+          "8302560732",
+          "8303023490"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/inpatient-drug-rehab-texas-hill-country": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/drug-and-alcohol-detox": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/drug-rehab-with-mental-health-support-texas": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/drug-rehab-programs": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/residential-treatment": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/inpatient-rehab-austin": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/medical-detox-vs-rehab": {
+        "tel_rendered": [
+          "8302560732",
+          "8303023490"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/women-s-inpatient-rehab": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/lp/texas-detox-treatment": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/medical-detox-treatments": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/rehab-that-takes-insurance": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/acute-residential-treatment": {
+        "tel_rendered": [
+          "8302560732",
+          "8303023490"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/residential-treatment-austin": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      },
+      "https://rippleranch.com/addiction-treatment-insurance": {
+        "tel_rendered": [
+          "8302560732"
+        ],
+        "text_numbers": [
+          "8302560732"
+        ]
+      }
+    },
+    "gbp": {
+      "listing": {
+        "displayName": {
+          "text": "Ripple Ranch Recovery Center"
+        },
+        "formattedAddress": "2098 Texas Oaks, Spring Branch, TX 78070, United States",
+        "nationalPhoneNumber": "(830) 333-8130",
+        "websiteUri": "https://rippleranch.com",
+        "rating": 4.5,
+        "userRatingCount": 189,
+        "primaryTypeDisplayName": {
+          "text": "Addiction treatment center"
+        },
+        "businessStatus": "OPERATIONAL",
+        "_source": "Google Maps public listing, read by hand Dec 22 2026. Also shown: a separate listing 'Ripple Recovery Ranch Corporate Office' (no reviews)."
+      },
+      "issues": [
+        "Listing phone 8303338130 does not appear anywhere on the site"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "two_call_trackers",
+      "title": "Two call-tracking tools running at the same time",
+      "category": "Conversion",
+      "impact": 4,
+      "affected": 2,
+      "of": 2,
+      "blocker": true,
+      "score": 4.0,
+      "evidence": [
+        "Scripts found: CallRail, CallTrackingMetrics"
+      ],
+      "why_it_costs_admissions": "Two tools swapping numbers on the same page can show the wrong number or split credit, so you can't tell which pages and channels produce admissions.",
+      "fix": "Keep one call-tracking tool, remove the other script, and re-test number swapping on mobile."
+    },
+    {
+      "id": "ai_not_mentioned",
+      "title": "Not mentioned in AI answers to non-branded treatment searches",
+      "category": "AI visibility",
+      "impact": 5,
+      "affected": 4,
+      "of": 6,
+      "blocker": false,
+      "evidence": [
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026): \"What are the best residential drug and alcohol rehab options near San Antonio, TX that take insurance?\"",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026): \"What are the best medical detox options near San Antonio, TX that take insurance?\"",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026): \"What are the best residential drug and alcohol rehab options near Austin, TX that take insurance?\"",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026): \"What are the best medical detox options near Austin, TX that take insurance?\"",
+        "Most cited sources instead: rippleranch.com, alamobh.com, cenikor.org, lifetimerecoverytx.org, newchoicestc.com, sanantoniorecoverycenter.com"
+      ],
+      "why_it_costs_admissions": "Families increasingly ask AI assistants for a shortlist. If the facility is not in it, those families call someone else.",
+      "fix": "Make the facility's facts consistent where AI reads them: name, address, phone and services on the site (schema on program pages) and on the sources the answers cite, starting with the most cited ones.",
+      "score": 4.0
+    },
+    {
+      "id": "ai_wrong_phone",
+      "title": "AI answers give a phone number that isn't the tracked one",
+      "category": "AI visibility",
+      "impact": 4,
+      "affected": 2,
+      "of": 2,
+      "blocker": false,
+      "evidence": [
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8303338130 (on the site as: not on the site)",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8304944717 (on the site as: schema, tel_raw, text)",
+        "chatgpt (logged out, run from Buenos Aires, Dec 22 2026) gives 8304944717 (on the site as: schema, tel_raw, text)"
+      ],
+      "why_it_costs_admissions": "Calls from AI answers reach a number that is not attributed to any channel, or to an outdated line, so AI-driven admissions are invisible or lost.",
+      "fix": "Use one main number in schema and directories; give AI-referred visitors their own tracking number to measure those calls.",
+      "score": 4.0
+    },
+    {
+      "id": "many_phone_numbers",
+      "title": "Many different phone numbers across the site",
+      "category": "Conversion",
+      "impact": 3,
+      "affected": 3,
+      "of": 3,
+      "blocker": false,
+      "score": 3.0,
+      "evidence": [
+        "8304944717 (on 60 pages)",
+        "8303023490 (on 1 pages)",
+        "8303023591 (on 1 pages)"
+      ],
+      "why_it_costs_admissions": "Several numbers can be fine with call tracking, but they hurt NAP consistency for local rankings if the main number on the site and on Google Business Profile don't match.",
+      "fix": "Confirm which numbers are tracking lines; keep one canonical number in schema, footer and GBP."
+    },
+    {
+      "id": "no_medical_review",
+      "title": "Clinical pages show no named medical reviewer",
+      "category": "AI visibility",
+      "impact": 3,
+      "affected": 57,
+      "of": 60,
+      "blocker": false,
+      "score": 2.91,
+      "evidence": [
+        "42 of these say \"reviewed by the clinical team\", with no name or credentials",
+        "https://rippleranch.com",
+        "https://rippleranch.com/residential-treatment-vs-inpatient",
+        "https://rippleranch.com/outpatient-vs-inpatient-rehab",
+        "https://rippleranch.com/mental-health-inpatient-treatment",
+        "https://rippleranch.com/inpatient-drug-rehab-texas",
+        "https://rippleranch.com/inpatient-alcohol-rehab-near-me",
+        "https://rippleranch.com/types-of-residential-treatment-programs",
+        "https://rippleranch.com/inpatient-drug-rehab-texas-hill-country"
+      ],
+      "why_it_costs_admissions": "Treatment content is YMYL. Google and AI systems favor pages with visible clinical expertise; families trust them more too.",
+      "fix": "Add 'Medically reviewed by [name, credentials]' with a bio page, and Person schema."
+    },
+    {
+      "id": "accreditation_hidden",
+      "title": "Accreditation shown on very few key pages",
+      "category": "Trust",
+      "impact": 3,
+      "affected": 50,
+      "of": 60,
+      "blocker": false,
+      "score": 2.7,
+      "evidence": [
+        "Shown on: https://rippleranch.com, https://rippleranch.com/inpatient-drug-rehab-texas-hill-country, https://rippleranch.com/women-s-inpatient-rehab, https://rippleranch.com/holistic-alcohol-detox"
+      ],
+      "why_it_costs_admissions": "Families often land directly on a program page from Google or an AI answer. If accreditation isn't visible there, they don't see the main trust signal before deciding to call.",
+      "fix": "Show accreditation badges (and LegitScript) sitewide, near the phone number."
+    },
+    {
+      "id": "phone_paths",
+      "title": "Visitors get more than one number to call on the same page (rendered check)",
+      "category": "Conversion",
+      "impact": 5,
+      "affected": 4,
+      "of": 20,
+      "blocker": false,
+      "evidence": [
+        "https://rippleranch.com/residential-treatment-vs-inpatient: tap-to-call numbers after scripts run: 8302560732, 8303023490",
+        "https://rippleranch.com/types-of-residential-treatment-programs: tap-to-call numbers after scripts run: 8302560732, 8303023490",
+        "https://rippleranch.com/medical-detox-vs-rehab: tap-to-call numbers after scripts run: 8302560732, 8303023490",
+        "https://rippleranch.com/acute-residential-treatment: tap-to-call numbers after scripts run: 8302560732, 8303023490",
+        "Context (expected with call tracking): swaps seen 8303023490 -> 8302560732, 8304944717 -> 8302560732"
+      ],
+      "why_it_costs_admissions": "Two numbers on one page usually means two tracking setups competing, so calls are credited to the wrong source or not at all, and you can't tell which pages bring admissions.",
+      "fix": "Keep one call-tracking tool; make every phone element swappable by it; keep one main number in schema and directories. Then test on mobile.",
+      "score": 2.6
+    },
+    {
+      "id": "gbp_mismatch",
+      "title": "Google Business Profile doesn't match the site",
+      "category": "Local",
+      "impact": 4,
+      "affected": 1,
+      "of": 5,
+      "blocker": false,
+      "evidence": [
+        "Listing phone 8303338130 does not appear anywhere on the site",
+        "Rating 4.5 from 189 reviews"
+      ],
+      "why_it_costs_admissions": "The listing drives local-pack calls and is a source AI answers read. Mismatched name, phone or address splits the facility's identity.",
+      "fix": "Align the listing's name, phone, address and website with the site; use the main number on the listing and track calls with a UTM on the website link.",
+      "score": 2.08
+    },
+    {
+      "id": "daily_care_far_markets",
+      "title": "Daily-attendance programs promoted in cities without a location (check reach)",
+      "category": "Local",
+      "impact": 2,
+      "affected": 2,
+      "of": 2,
+      "blocker": false,
+      "evidence": [
+        "Austin: pages mention IOP, PHP, outpatient (9 pages)",
+        "San Antonio: pages mention IOP, PHP, outpatient (6 pages)"
+      ],
+      "why_it_costs_admissions": "Assumption (editable in market_radius.json): PHP, IOP and outpatient need a daily commute, so they convert locally. Residential and detox can draw from farther away.",
+      "fix": "Lead market pages for distant cities with the levels of care people travel for; confirm with where admitted patients actually come from (aggregated data).",
+      "score": 2.0
+    },
+    {
+      "id": "program_pages_no_medical_schema",
+      "title": "Medical/facility schema only on the homepage",
+      "category": "AI visibility",
+      "impact": 2,
+      "affected": 59,
+      "of": 60,
+      "blocker": false,
+      "score": 1.98,
+      "evidence": [
+        "https://rippleranch.com/residential-treatment-vs-inpatient",
+        "https://rippleranch.com/outpatient-vs-inpatient-rehab",
+        "https://rippleranch.com/mental-health-inpatient-treatment",
+        "https://rippleranch.com/inpatient-drug-rehab-texas",
+        "https://rippleranch.com/inpatient-alcohol-rehab-near-me",
+        "https://rippleranch.com/types-of-residential-treatment-programs"
+      ],
+      "why_it_costs_admissions": "Program pages are the ones that rank for 'detox Texas' or 'PTSD treatment San Antonio'. Without medical schema they read as generic articles to search engines and AI.",
+      "fix": "Add MedicalBusiness as provider plus MedicalTherapy/MedicalWebPage schema on each program page."
+    },
+    {
+      "id": "slow_server",
+      "title": "Slow server responses on key pages (>3s)",
+      "category": "Speed",
+      "impact": 2,
+      "affected": 6,
+      "of": 60,
+      "blocker": false,
+      "score": 0.92,
+      "evidence": [
+        "3.82s https://rippleranch.com/alcohol-detox-austin-tx",
+        "3.63s https://rippleranch.com/alcohol-detox-medications",
+        "3.43s https://rippleranch.com/alcohol-rehab-texas",
+        "4.97s https://rippleranch.com/benefits-of-drug-rehabilitation",
+        "3.28s https://rippleranch.com/drug-rehab-centers-in-san-antonio",
+        "3.22s https://rippleranch.com/addiction-treatment-programs-near-me"
+      ],
+      "why_it_costs_admissions": "Slow first byte delays everything else on mobile.",
+      "fix": "Check hosting/caching; run PageSpeed Insights to confirm (times measured from where the audit ran)."
+    },
+    {
+      "id": "titles",
+      "title": "Missing, too long or too short titles on key pages",
+      "category": "On-page",
+      "impact": 2,
+      "affected": 4,
+      "of": 60,
+      "blocker": false,
+      "score": 0.88,
+      "evidence": [
+        "75 chars: Residential Treatment Spring Branch TX Guide for Effective Recovery Op (https://rippleranch.com/residential-treatment-spring-branch-tx)",
+        "66 chars: Intensive Outpatient Program Austin - Ripple Ranch Recovery Center (https://rippleranch.com/intensive-outpatient-program-austin)",
+        "68 chars: Do I Need Rehab for Alcohol Addiction | Ripple Ranch Recovery Center (https://rippleranch.com/do-i-need-rehab-for-alcohol-addiction)",
+        "72 chars: Drug Treatment Centers Austin Texas Guide for Effective Recovery Optio (https://rippleranch.com/drug-treatment-centers-austin-texas-2)"
+      ],
+      "why_it_costs_admissions": "Titles are the ad copy in search results; weak ones lower click-through on high-intent searches.",
+      "fix": "Write titles as 'Program + City/State | Brand' within ~60 characters."
+    }
+  ]
+}

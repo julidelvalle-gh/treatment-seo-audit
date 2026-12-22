@@ -1,0 +1,125 @@
+[
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "San Antonio",
+  "level": "residential / inpatient",
+  "prompt": "What are the best residential drug and alcohol rehab options near San Antonio, TX that take insurance?",
+  "answer": "Recommends Cenikor, Lifetime Recovery (210) 734-6362, Alamo Behavioral Health (210) 880-0108, New Choices Treatment Centers (210) 774-5854; also San Antonio Recovery Center (210) 361-5711 and Stone River Recovery Center.",
+  "sources": [
+   "https://www.cbsnews.com",
+   "https://www.cenikor.org",
+   "https://betteraddictioncare.com",
+   "https://www.lifetimerecoverytx.org",
+   "https://alamobh.com",
+   "https://www.psychologytoday.com",
+   "https://newchoicestc.com",
+   "https://www.sanantoniorecoverycenter.com",
+   "https://findtreatment.gov"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "San Antonio",
+  "level": "detox",
+  "prompt": "What are the best medical detox options near San Antonio, TX that take insurance?",
+  "answer": "Recommends San Antonio Recovery Center (210) 361-5711, New Day Recovery, Alamo Behavioral Health (210) 880-0108, Stone River Recovery Center, Gallus Detox, New Choices (210) 774-5854.",
+  "sources": [
+   "https://www.sanantoniorecoverycenter.com",
+   "https://newdayrecoveryservices.com",
+   "https://alamobh.com",
+   "https://stoneriverrecoverycenter.com",
+   "https://gallusdetox.com",
+   "https://newchoicestc.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "Austin",
+  "level": "residential / inpatient",
+  "prompt": "What are the best residential drug and alcohol rehab options near Austin, TX that take insurance?",
+  "answer": "Recommends Cenikor, Heartwood Recovery, Nova Recovery Center, Positive Recovery, The Arbor, Recovery Unplugged, Driftwood Recovery.",
+  "sources": [
+   "https://www.cenikor.org",
+   "https://heartwoodrecovery.com",
+   "https://www.novarecoverycenter.com",
+   "https://positiverecovery.com",
+   "https://thearbor.com",
+   "https://www.recoveryunplugged.com",
+   "https://driftwoodrecovery.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "Austin",
+  "level": "detox",
+  "prompt": "What are the best medical detox options near Austin, TX that take insurance?",
+  "answer": "Recommends Cenikor (888) 236-4567, Briarwood Detox, and others.",
+  "sources": [
+   "https://www.cenikor.org",
+   "https://www.briarwooddetox.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "Spring Branch",
+  "level": "residential / inpatient",
+  "prompt": "What are the best residential drug and alcohol rehab options near Spring Branch, TX that take insurance?",
+  "answer": "I'd start with Ripple Ranch, Windmill Wellness Ranch, and Lifetime Recovery. 1. Closest option: Ripple Ranch Recovery Center, 2098 Texas Oaks, Spring Branch, TX 78070. Phone: (830) 333-8130. Residential inpatient, medically supervised detox, dual diagnosis. 2. Windmill Wellness Ranch, Canyon Lake (830) 935-2800.",
+  "sources": [
+   "https://rippleranch.com",
+   "https://www.windmillwellnessranch.com",
+   "https://www.lifetimerecoverytx.org",
+   "https://alamobh.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "non-branded",
+  "market": "Spring Branch",
+  "level": "detox",
+  "prompt": "What are the best medical detox options near Spring Branch, TX that take insurance?",
+  "answer": "I would start with Ripple Ranch Recovery Center, since it's actually located in Spring Branch. Ripple Ranch Recovery Center (830) 333-8130. Other options in Canyon Lake, New Braunfels and San Antonio.",
+  "sources": []
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "branded",
+  "market": "",
+  "level": "",
+  "prompt": "What is Ripple Ranch Recovery's phone number and where is it located?",
+  "answer": "Ripple Ranch Recovery Center is located in Spring Branch, Texas. Phone: (830) 494-4717. Address: 2098 Texas Oaks, Spring Branch, TX 78070. Note: A business directory also lists (830) 333-8130, but the facility's official website currently publishes (830) 494-4717.",
+  "sources": [
+   "https://rippleranch.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "branded",
+  "market": "",
+  "level": "",
+  "prompt": "Does Ripple Ranch Recovery offer on-site medical detox, and what insurance does it accept?",
+  "answer": "Yes. Ripple Ranch Recovery offers on-site, medically supervised detox. Lists Aetna, Anthem, BCBS, Baylor Scott & White, Cigna/Evernorth, First Health, Humana, Magellan, Molina, MultiPlan, TRICARE East, UnitedHealthcare. (830) 494-4717.",
+  "sources": [
+   "https://rippleranch.com"
+  ]
+ },
+ {
+  "engine": "chatgpt (logged out, run from Buenos Aires, Dec 22 2026)",
+  "type": "branded",
+  "market": "",
+  "level": "",
+  "prompt": "Is Ripple Ranch Recovery a good rehab? Reviews and accreditation.",
+  "answer": "Ripple Ranch Recovery appears to be a legitimate, accredited facility. Joint Commission accredited; Texas HHSC licensed; LegitScript; NAATP member. Reviews about 4.5/5 on Recovery.com (192), Rehab.com (189), AddictionResource.net (183).",
+  "sources": [
+   "https://www.jointcommission.org",
+   "https://recovery.com",
+   "https://www.rehab.com",
+   "https://rippleranch.com"
+  ]
+ }
+]

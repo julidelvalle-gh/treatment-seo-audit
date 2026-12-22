@@ -46,10 +46,16 @@ def build_prompts(profile, name):
         if l.get("city") and l["city"] not in markets:
             markets.insert(0, l["city"])
     state = next((l["state"] for l in profile.get("locations", []) if l.get("state")), "")
+    # Levels people travel for go to every market; daily-attendance levels only to the
+    # location's own city (same rule as market_radius.json).
+    travel = [x for x in ("residential / inpatient", "detox", "dual diagnosis") if x in levels]
+    daily = [x for x in ("PHP", "IOP", "outpatient") if x in levels]
+    loc_cities = {l["city"] for l in profile.get("locations", []) if l.get("city")}
     prompts = []
     for city in markets[:4]:
         where = f"{city}, {state}".strip(", ")
-        for lvl in [x for x in levels if x in label][:3]:
+        chosen = travel[:2] + (daily[:1] if city in loc_cities else [])
+        for lvl in chosen or [x for x in levels if x in label][:2]:
             prompts.append({"type": "non-branded", "market": city, "level": lvl,
                             "prompt": f"What are the best {label[lvl]} options near {where} that take insurance?"})
     if name:
@@ -137,7 +143,15 @@ def analyze(answers, name, old_names, domain, site_numbers):
         text = a.get("answer", "")
         low = text.lower()
         mentioned = bool(core and core in low) or (domain and domain in low)
-        phones = sorted({"".join(m) for m in PHONE_RE.findall(text)})
+        # Only numbers given right after the facility's name count as "its" number;
+        # an answer lists other facilities' numbers too.
+        phones = set()
+        if core:
+            for m in re.finditer(re.escape(core), low):
+                chunk = text[m.start():m.start() + 250]
+                chunk = re.split(r"\n\s*\n\s*\d+\.|\s\d{1,2}\.\s+[A-Z]", chunk)[0]  # stop at the next listed facility
+                phones |= {"".join(x) for x in PHONE_RE.findall(chunk)}
+        phones = sorted(phones)
         olds = [o for o in old_names if o and o.lower() in low]
         src_domains = sorted({urlparse(u).netloc.lower().removeprefix("www.") for u in a.get("sources", []) if u})
         phone_match = {}
